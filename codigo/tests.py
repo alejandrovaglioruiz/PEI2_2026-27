@@ -28,13 +28,13 @@ def run_test():
         print("my_transpose          test failed")
 
     # solve_system
-    if (mathematics.solve_system(array([[2, 1], [1, 3]]), array([5, 5])) == array([2, 1])).all():
+    if (mathematics.my_solve_system(array([[2, 1], [1, 3]]), array([5, 5])) == array([2, 1])).all():
         print("solve_system          test successful")
     else:
         print("solve_system          test failed")
 
     # minim_cuad
-    if mathematics.minim_cuad(array([1, 2, 3]), array([3, 5, 7])) == (2.0, 1.0):
+    if mathematics.my_lin_minim_cuad(array([1, 2, 3]), array([3, 5, 7])) == (2.0, 1.0):
         print("minim_cuad            test successful")
     else:
         print("minim_cuad            test failed")
@@ -52,7 +52,7 @@ def run_test():
         print("find_up_bound         test failed")
 
     # interpolate
-    h_reg, poly_coef = mathematics.interpolate(
+    h_reg, poly_coef = mathematics.my_2deg_minim_cuad(
         array([0, 1, 2]),
         array([0, 1, 2, 3]),
         array([1, 6, 17, 34])
@@ -67,7 +67,7 @@ def run_test():
         return x**2
 
     # binary_search
-    result, iteration_index, iteration_value = mathematics.binary_search(
+    result, iteration_index, iteration_value = mathematics.my_binary_search(
         array([0,1,2,3,4,5,6,7,8,9,10]),
         f,
         25
@@ -79,7 +79,7 @@ def run_test():
         print("binary_search         test failed")
 
     # interpolate_velocidad
-    if (mathematics.interpolate_velocidad(
+    if (mathematics.my_lin_interpolate(
         array([0, 1, 2, 3]),
         array([0, 2, 4, 6])
     ) == array([2, 2, 2, 2])).all():
@@ -89,7 +89,7 @@ def run_test():
 
 
     # calc_energy
-    energias = mathematics.calc_energy(
+    energias = mathematics.my_calc_energy(
             array([0, 1, 2]),
             array([1, 1, 1])
         )

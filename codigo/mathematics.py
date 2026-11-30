@@ -1,18 +1,18 @@
-from numpy import array, vstack, delete, append, mean, where, zeros
+from numpy import array, vstack, delete, append, mean, zeros
 
-def my_dot (A, X):        #vector, vector
+def my_dot (A, X):      #vector, vector
     return sum(A[i]*X[i] for i in range (len(A)))
 
-def my_matrix_dot (A, B):          #matrix, matrix
+def my_matrix_dot (A, B):       #matrix, matrix
     return array([[my_dot(A[i, :],B[:, j]) for j in range (len(B[0]))] for i in range (len(A))])
 
-def my_matrix_array_dot (A, B):    #matrix, vector
+def my_matrix_array_dot (A, B):     #matrix, vector
     return array([my_dot(A[i,:],B) for i in range (len(A))])
 
 def my_transpose(A):
     return array([list(row) for row in zip(*A)])
 
-def solve_system(A, b):   #matrix, vector
+def my_solve_system(A, b):      #matrix, vector
     B = A.astype(float).copy()  #esto se hace para evitar que la funcion modifique la variable global
     v = b.astype(float).copy()
 
@@ -23,7 +23,7 @@ def solve_system(A, b):   #matrix, vector
 
     for c in range(Columnas):
         for f in range(Filas):
-            if not(all(B[c:,c] == 0)):    #evitar division por cero
+            if not(all(B[c:,c] == 0)):  #evitar division por cero
                 if f > c:
                     while B[c,c] == 0:
                         B = vstack((B, B[c,:]))
@@ -44,7 +44,7 @@ def solve_system(A, b):   #matrix, vector
 
     return solution
 
-def minim_cuad(v, u):   #vector, vector
+def my_lin_minim_cuad(v, u):    #vector, vector
 
     m = ((len(v)*(my_dot(v, u)))-(sum(v)*sum(u)))/(((len(v))*(my_dot(v,v)))-(sum(v)**2))
 
@@ -62,7 +62,7 @@ def find_up_bound(value, vector):   #float, vector
         if i >= value:
             return i
 
-def interpolate(t_reg, t_crud, a_crud): #vector, vector, vector
+def my_2deg_minim_cuad(t_reg, t_crud, a_crud): #vector, vector, vector
     h_reg = []
     A = zeros((len(t_crud), 3))
 
@@ -70,14 +70,14 @@ def interpolate(t_reg, t_crud, a_crud): #vector, vector, vector
         A[x,:] = [1, t_crud[x], t_crud[x]**2]
 
     At = my_transpose(A)
-    poly_coef = solve_system(my_matrix_dot(At, A), my_matrix_array_dot(At, a_crud))
+    poly_coef = my_solve_system(my_matrix_dot(At, A), my_matrix_array_dot(At, a_crud))
 
     for t in range(len(t_reg)):
         h_reg.append(poly_coef[0] + (poly_coef[1]*t_reg[t]) + (poly_coef[2]*(t_reg[t]**2)))
 
     return h_reg, poly_coef
 
-def binary_search(range, f, target):        #vector, float, float
+def my_binary_search(range, f, target):        #vector, float, float
     lw_bnd = range[0]
     up_bnd = range[-1]
     mid = (lw_bnd+up_bnd)/2
@@ -86,7 +86,7 @@ def binary_search(range, f, target):        #vector, float, float
     buffer = mid - 1
 
     while True:
-        if buffer == mid:                                       #La estructura de IFs esta hecha para que el algoritmo funcione con funciones de pendiente negativa al igual que positiva
+        if buffer == mid:               #La estructura de IFs esta hecha para que el algoritmo funcione con funciones de pendiente negativa al igual que positiva
             return mid, iteration_index, iteration_value
         elif f(mid) < target and f(mid) < f(mid + 1):
             lw_bnd = mid
@@ -115,7 +115,7 @@ def binary_search(range, f, target):        #vector, float, float
         elif f(mid) == target:
             buffer = mid
 
-def interpolate_velocidad(t_reg, h_reg): #vector, vector, vector
+def my_lin_interpolate(t_reg, h_reg): #vector, vector, vector
     velocidad = []
 
     for t in range  (len(t_reg)):
@@ -132,7 +132,7 @@ def interpolate_velocidad(t_reg, h_reg): #vector, vector, vector
 
     return array(velocidad)      
 
-def calc_energy(tiempo, velocidad):     #vector, vector
+def my_calc_energy(tiempo, velocidad):     #vector, vector
     potencia = []
     energias = []
     energia = 0
@@ -153,7 +153,7 @@ def round_22(x):  # float
     return round(x, 2)
 
 if __name__ == "__main__":
-    print(solve_system(array([[1,2,3],
+    print(my_solve_system(array([[1,2,3],
                               [4,5,6],
                               [7,8,10]]), 
                        array([3,2,1])))
