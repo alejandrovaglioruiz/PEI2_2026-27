@@ -46,11 +46,15 @@ def my_solve_system(A, b):      #matrix, vector
 
     return solution
 
-def my_lin_minim_cuad(v, u):    #vector, vector
-    m = ((len(v)*(my_dot(v, u)))-(sum(v)*sum(u)))/(((len(v))*(my_dot(v,v)))-(sum(v)**2))
-    n = mean(u) - m*mean(v)
+def my_lin_minim_cuad(a, b):    #vector, vector
+    A = zeros((len(a), 2))
 
-    return m, n
+    for x in range(len(a)):
+        A[x,:] = [1, a[x]]
+
+    solution = my_solve_system(my_matrix_dot(my_transpose(A), A), my_matrix_array_dot(my_transpose(A), b))
+
+    return solution[1], solution[0]
 
 def find_lw_bound(value, vector):   #float, vector
     for i in vector[::-1]:
