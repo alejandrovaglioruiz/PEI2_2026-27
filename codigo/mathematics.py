@@ -9,8 +9,10 @@ def my_matrix_dot (A, B):       #matrix, matrix
 def my_matrix_array_dot (A, B):     #matrix, vector
     return array([my_dot(A[i,:],B) for i in range (len(A))])
 
-def my_transpose(A):
+def my_transpose(A):        #matrix
     return array([list(row) for row in zip(*A)])
+
+# Se ha usado el metodo de gauss porque 
 
 def my_solve_system(A, b):      #matrix, vector
     B = A.astype(float).copy()  #esto se hace para evitar que la funcion modifique la variable global
@@ -45,9 +47,7 @@ def my_solve_system(A, b):      #matrix, vector
     return solution
 
 def my_lin_minim_cuad(v, u):    #vector, vector
-
     m = ((len(v)*(my_dot(v, u)))-(sum(v)*sum(u)))/(((len(v))*(my_dot(v,v)))-(sum(v)**2))
-
     n = mean(u) - m*mean(v)
 
     return m, n
@@ -76,6 +76,10 @@ def my_2deg_minim_cuad(t_reg, t_crud, a_crud): #vector, vector, vector
         h_reg.append(poly_coef[0] + (poly_coef[1]*t_reg[t]) + (poly_coef[2]*(t_reg[t]**2)))
 
     return h_reg, poly_coef
+
+
+# hemos usado el metodo de biseccion porque, aunque la convergencia so sea tan eficiente, 
+# es un metodo muy preciso que ademas evita errores con las derivadas e indeterminacioens
 
 def my_binary_search(range, f, target):        #vector, float, float
     lw_bnd = range[0]
@@ -154,6 +158,6 @@ def round_22(x):  # float
 
 if __name__ == "__main__":
     print(my_solve_system(array([[1,2,3],
-                              [4,5,6],
-                              [7,8,10]]), 
+                                 [4,5,6],
+                                 [7,8,10]]), 
                        array([3,2,1])))
