@@ -1,167 +1,273 @@
-from numpy import array, vstack, delete, append, mean, zeros
+import numpy as np
 
-def my_dot (A, X):      #vector, vector
-    return sum(A[i]*X[i] for i in range (len(A)))
 
-def my_matrix_dot (A, B):       #matrix, matrix
-    return array([[my_dot(A[i, :],B[:, j]) for j in range (len(B[0]))] for i in range (len(A))])
+#***********************************************************************
+# OPERACIONES MATRICIALES
+#***********************************************************************
 
-def my_matrix_array_dot (A, B):     #matrix, vector
-    return array([my_dot(A[i,:],B) for i in range (len(A))])
+def my_dot(A, X):  # vector, vector
+    return np.sum(A * X)
 
-def my_transpose(A):        #matrix
-    return array([list(row) for row in zip(*A)])
 
-# Se ha usado el metodo de gauss porque 
+def my_matrix_dot(A, B):  # matrix, matrix
+    return np.array([
+        [my_dot(A[i, :], B[:, j]) for j in range(B.shape[1])]
+        for i in range(A.shape[0])
+    ])
 
-def my_solve_system(A, b):      #matrix, vector
-    B = A.astype(float).copy()  #esto se hace para evitar que la funcion modifique la variable global
-    v = b.astype(float).copy()
 
-    Filas = len(B)
-    Columnas = len(B[0])
+def my_matrix_array_dot(A, B):  # matrix, vector
+    return np.array([
+        my_dot(A[i, :], B)
+        for i in range(A.shape[0])
+    ])
 
-    solution = array([0.0]*Columnas)
 
-    for c in range(Columnas):
-        for f in range(Filas):
-            if not(all(B[c:,c] == 0)):  #evitar division por cero
-                if f > c:
-                    while B[c,c] == 0:
-                        B = vstack((B, B[c,:]))
-                        B = delete(B, c, axis=0)
-                        v = append(v, v[c])
-                        v = delete(v, c)
-                    v[f] = v[f] - (v[c]*(B[f,c]/B[c,c]))
-                    B[f,:] = B[f,:] - (B[c,:]* (B[f,c]/B[c,c]))
+def my_transpose(A):  # matrix
+    return np.array([list(row) for row in zip(*A)])
 
-    for c in range(Columnas):
-        for f in range(Filas):
-            if f < c:
-                v[f] = v[f] - (v[c]*(B[f,c]/B[c,c]))
-                B[f,:] = B[f,:] - (B[c,:] * (B[f,c]/B[c,c]))
 
-    for f in range(Filas):
-        solution[f] = v[f]/B[f,f]
+#***********************************************************************
+# RESOLUCIÓN DE SISTEMAS DE ECUACIONES (GAUSS)
+#***********************************************************************
+
+def my_solve_system(A, b):  # matrix, vector
+
+    B = np.array(A, dtype=float, copy=True)
+    v = np.array(b, dtype=float, copy=True)
+
+    filas, columnas = B.shape
+    solution = np.zeros(columnas)
+
+    # Eliminación hacia delante
+    for c in range(columnas):
+
+        if np.all(B[c:, c] == 0):
+            continue
+
+        for f in range(c + 1, filas):
+
+            if B[c, c] == 0:
+                swap_row = np.flatnonzero(B[c:, c] != 0)[0] + c
+
+                B[[c, swap_row]] = B[[swap_row, c]]
+                v[[c, swap_row]] = v[[swap_row, c]]
+
+            factor = B[f, c] / B[c, c]
+
+            B[f, :] -= B[c, :] * factor
+            v[f] -= v[c] * factor
+
+    # Eliminación hacia atrás
+    for c in range(columnas - 1, -1, -1):
+
+        for f in range(c):
+
+            factor = B[f, c] / B[c, c]
+
+            B[f, :] -= B[c, :] * factor
+            v[f] -= v[c] * factor
+
+    # Sustitución
+    solution = v[:columnas] / np.diag(B[:columnas, :columnas])
 
     return solution
 
-def my_lin_minim_cuad(a, b):    #vector, vector
-    A = zeros((len(a), 2))
 
-    for x in range(len(a)):
-        A[x,:] = [1, a[x]]
+#***********************************************************************
+# REGRESIÓN LINEAL POR MÍNIMOS CUADRADOS
+#***********************************************************************
 
-    solution = my_solve_system(my_matrix_dot(my_transpose(A), A), my_matrix_array_dot(my_transpose(A), b))
+def my_lin_minim_cuad(a, b):  # vector, vector
+
+    A = np.column_stack((np.ones(len(a)), a))
+
+    At = my_transpose(A)
+
+    solution = my_solve_system(
+        my_matrix_dot(At, A),
+        my_matrix_array_dot(At, b)
+    )
 
     return solution[1], solution[0]
 
-def find_lw_bound(value, vector):   #float, vector
-    for i in vector[::-1]:
-        if i < value:
-            return i
 
-def find_up_bound(value, vector):   #float, vector
-    for i in vector:
-        if i >= value:
-            return i
+#***********************************************************************
+# BÚSQUEDA DE LÍMITES
+#***********************************************************************
 
-def my_2deg_minim_cuad(t_reg, t_crud, a_crud): #vector, vector, vector
-    h_reg = []
-    A = zeros((len(t_crud), 3))
+def find_lw_bound(value, vector):  # float, vector
 
-    for x in range(len(t_crud)):
-        A[x,:] = [1, t_crud[x], t_crud[x]**2]
+    vector = np.asarray(vector)
+
+    return vector[vector < value][-1] if np.any(vector < value) else None
+
+
+def find_up_bound(value, vector):  # float, vector
+
+    vector = np.asarray(vector)
+
+    return vector[vector >= value][0] if np.any(vector >= value) else None
+
+
+#***********************************************************************
+# AJUSTE POLINÓMICO DE GRADO 4
+#***********************************************************************
+
+def my_4deg_minim_cuad(t_reg, t_crud, a_crud):
+
+    t_reg = np.asarray(t_reg)
+    t_crud = np.asarray(t_crud)
+    a_crud = np.asarray(a_crud)
+
+    A = np.column_stack((
+        np.ones(len(t_crud)),
+        t_crud,
+        t_crud**2,
+        t_crud**3,
+        t_crud**4
+    ))
 
     At = my_transpose(A)
-    poly_coef = my_solve_system(my_matrix_dot(At, A), my_matrix_array_dot(At, a_crud))
 
-    for t in range(len(t_reg)):
-        h_reg.append(poly_coef[0] + (poly_coef[1]*t_reg[t]) + (poly_coef[2]*(t_reg[t]**2)))
+    poly_coef = my_solve_system(
+        my_matrix_dot(At, A),
+        my_matrix_array_dot(At, a_crud)
+    )
+
+    h_reg = (
+        poly_coef[0]
+        + poly_coef[1] * t_reg
+        + poly_coef[2] * t_reg**2
+        + poly_coef[3] * t_reg**3
+        + poly_coef[4] * t_reg**4
+    )
 
     return h_reg, poly_coef
 
 
+#***********************************************************************
+# BÚSQUEDA BINARIA
+#***********************************************************************
 # hemos usado el metodo de biseccion porque, aunque la convergencia so sea tan eficiente, 
 # es un metodo muy preciso que ademas evita errores con las derivadas e indeterminacioens
 
-def my_binary_search(range, f, target):        #vector, float, float
+def my_binary_search(range, f, target):
+
     lw_bnd = range[0]
     up_bnd = range[-1]
-    mid = (lw_bnd+up_bnd)/2
+
+    mid = (lw_bnd + up_bnd) / 2
+
     iteration_index = [1]
     iteration_value = [mid]
+
     buffer = mid - 1
 
     while True:
-        if buffer == mid:               #La estructura de IFs esta hecha para que el algoritmo funcione con funciones de pendiente negativa al igual que positiva
-            return mid, iteration_index, iteration_value
+
+# Se toma la torlerancia minima de puython porque en este caso, se resuelve en relativamente pocas iteraciones, alrededor de 50
+
+        if buffer == mid:
+            return mid, np.array(iteration_index), np.array(iteration_value)
+
         elif f(mid) < target and f(mid) < f(mid + 1):
             lw_bnd = mid
-            buffer = mid
-            mid = (lw_bnd+up_bnd)/2
-            iteration_index.append(iteration_index[-1]+1)
-            iteration_value.append(mid) 
+
         elif f(mid) > target and f(mid) < f(mid + 1):
             up_bnd = mid
-            buffer = mid
-            mid = (lw_bnd+up_bnd)/2 
-            iteration_index.append(iteration_index[-1]+1)
-            iteration_value.append(mid)
+
         elif f(mid) < target and f(mid) > f(mid + 1):
             up_bnd = mid
-            buffer = mid
-            mid = (lw_bnd+up_bnd)/2 
-            iteration_index.append(iteration_index[-1]+1)
-            iteration_value.append(mid)
+
         elif f(mid) > target and f(mid) > f(mid + 1):
             lw_bnd = mid
-            buffer = mid
-            mid = (lw_bnd+up_bnd)/2 
-            iteration_index.append(iteration_index[-1]+1)
-            iteration_value.append(mid)
+
         elif f(mid) == target:
-            buffer = mid
+            return mid, np.array(iteration_index), np.array(iteration_value)
 
-def my_lin_interpolate(t_reg, h_reg): #vector, vector, vector
-    velocidad = []
+        buffer = mid
+        mid = (lw_bnd + up_bnd) / 2
 
-    for t in range  (len(t_reg)):
-        if t == 0:              #esto es necesario para que no haya un error al calcular las bandas inferiores y superiores
-            up = t+2
-            lw = t
-        elif t == (len(t_reg) - 1):
-            up = t
-            lw = t-2
-        else:
-            up = t + 1
-            lw = t - 1
-        velocidad.append((h_reg[up]-h_reg[lw])/((t_reg[up]-t_reg[lw])))
+        iteration_index.append(iteration_index[-1] + 1)
+        iteration_value.append(mid)
 
-    return array(velocidad)      
 
-def my_calc_energy(tiempo, velocidad):     #vector, vector
-    potencia = []
-    energias = []
-    energia = 0
-    
-    for t in range (len(tiempo)):
-        potencia.append(5+abs(velocidad[t])*0.1+(tiempo[t])*0.02)
+#***********************************************************************
+# INTERPOLACIÓN LINEAL Y VELOCIDAD
+#***********************************************************************
 
-    for t in range (len(tiempo)):
-        if t == (len(tiempo) - 1):
-            energia = energias[-1]
-        else:
-            energia = ((potencia[t]+potencia[t+1])/2)*(tiempo[t+1] - tiempo[t])
-        energias.append(energia)
+def my_lin_interpolate(t_reg, h_reg):
 
-    return(energias)
+    t_reg = np.asarray(t_reg)
+    h_reg = np.asarray(h_reg)
+
+    velocidad = np.zeros(len(t_reg))
+
+    # Diferencias centradas
+    velocidad[1:-1] = (
+        (h_reg[2:] - h_reg[:-2]) /
+        (t_reg[2:] - t_reg[:-2])
+    )
+
+    # Diferencias en los extremos
+    velocidad[0] = (
+        (h_reg[2] - h_reg[0]) /
+        (t_reg[2] - t_reg[0])
+    )
+
+    velocidad[-1] = (
+        (h_reg[-1] - h_reg[-3]) /
+        (t_reg[-1] - t_reg[-3])
+    )
+
+    return velocidad
+
+
+#***********************************************************************
+# CÁLCULO DE ENERGÍA
+#***********************************************************************
+
+def my_calc_energy(tiempo, velocidad):
+
+    tiempo = np.asarray(tiempo)
+    velocidad = np.asarray(velocidad)
+
+    potencia = 5 + np.abs(velocidad) * 0.1 + tiempo * 0.02
+
+    energias = np.zeros(len(tiempo))
+
+    energias[:-1] = (
+        (potencia[:-1] + potencia[1:]) / 2
+        * np.diff(tiempo)
+    )
+
+    energias[-1] = energias[-2]
+
+    return energias
+
+
+#***********************************************************************
+# REDONDEO
+#***********************************************************************
 
 def round_22(x):  # float
     return round(x, 2)
 
+
+#***********************************************************************
+# MAIN
+#***********************************************************************
+
 if __name__ == "__main__":
-    print(my_solve_system(array([[1,2,3],
-                                 [4,5,6],
-                                 [7,8,10]]), 
-                       array([3,2,1])))
+
+    print(
+        my_solve_system(
+            np.array([
+                [1, 2, 3],
+                [4, 5, 6],
+                [7, 8, 10]
+            ]),
+            np.array([3, 2, 1])
+        )
+    )

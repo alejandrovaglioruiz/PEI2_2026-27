@@ -1,252 +1,399 @@
+
 import matplotlib.pyplot as plt
 from matplotlib.widgets import RadioButtons, Slider
+
 import physics
 import mathematics
 
-def display_results(radio, slider):
-    radio = radio
-    slider = slider
-    plt.show()
+
+# ============================================================
+# VARIABLES GLOBALES: EJES DE LAS GRÁFICAS
+# ============================================================
+
+ej1g = None
+ej2g = None
+ej3g = None
+ej4g = None
+ej5g = None
+ej6g = None
+
+ej1s = None
+ej2s = None
+ej3s = None
+ej4s = None
+ej5s = None
+ej6s = None
+
+ej2t = None
+ej3t = None
+ej4t = None
+ej5t = None
+ej6t = None
+
+
+# ============================================================
+# FUNCIONES AUXILIARES
+# ============================================================
+
+def hide_axes(axes):
+
+    for ax in axes:
+        ax.set_visible(False)
+
+
+def show_axes(axes):
+
+    for ax in axes:
+        ax.set_visible(True)
+
+
+def plot_vector_3d(ax, v):
+
+    ax.quiver(
+        0, 0, 0,
+        v[0], v[1], v[2],
+        color="red",
+        arrow_length_ratio=0.08
+    )
+
+    ax.set_xlabel("X")
+    ax.set_ylabel("Y")
+    ax.set_zlabel("Z")
+
+    ax.set_title(
+        f"Vector de Coeficientes de Calibracion\n"
+        f"V = ({v[0]:.2f}, {v[1]:.2f}, {v[2]:.2f})"
+    )
+
+    margin = 1.2
+
+    ax.set_xlim(0, v[0] * margin)
+    ax.set_ylim(0, v[1] * margin)
+    ax.set_zlim(0, v[2] * margin)
+
+
+# ============================================================
+# CREACIÓN DE EJES Y CONTROLES
+# ============================================================
 
 def crea_ejes():
+
+    global ej1g, ej2g, ej3g, ej4g, ej5g, ej6g
+    global ej1s, ej2s, ej3s, ej4s, ej5s, ej6s
+    global ej2t, ej3t, ej4t, ej5t, ej6t
+
     fig = plt.figure(figsize=(15, 7))
 
-    ej1g = fig.add_subplot(231, projection='3d')
+    # Gráficas principales
+    ej1g = fig.add_subplot(231, projection="3d")
     ej2g = fig.add_subplot(232)
     ej3g = fig.add_subplot(233)
     ej4g = fig.add_subplot(234)
     ej5g = fig.add_subplot(235)
     ej6g = fig.add_subplot(236)
 
-    fig.subplots_adjust(wspace=0.25, hspace = 0.38, left = 0.19, right = 0.97, top = 0.93, bottom = 0.084)
+    fig.subplots_adjust(
+        wspace=0.25,
+        hspace=0.38,
+        left=0.19,
+        right=0.97,
+        top=0.93,
+        bottom=0.084
+    )
 
-    ej1s = fig.add_axes([0.15, 0.15, 0.7, 0.7], projection='3d')
-    
+    # Gráficas ampliadas
+    ej1s = fig.add_axes(
+        [0.15, 0.15, 0.7, 0.7],
+        projection="3d"
+    )
+
     ej2s = fig.add_axes([0.4, 0.15, 0.53, 0.7])
     ej2t = fig.add_axes([0.18, 0.15, 0.1, 0.7])
 
-    ej3s = fig.add_axes([0.4, 0.15, 0.53, 0.7])
-    ej3t = fig.add_axes([0.18, 0.15, 0.1, 0.7])
-    
+    ej3s = fig.add_axes([0.5, 0.15, 0.43, 0.7])
+    ej3t = fig.add_axes([0.2, 0.15, 0.15, 0.7])
+
     ej4s = fig.add_axes([0.45, 0.15, 0.4, 0.7])
     ej4t = fig.add_axes([0.18, 0.00, 0.2, 1])
-    
+
     ej5s = fig.add_axes([0.35, 0.15, 0.6, 0.7])
     ej5t = fig.add_axes([0.18, 0.15, 0.1, 0.7])
-    
+
     ej6s = fig.add_axes([0.35, 0.15, 0.6, 0.7])
     ej6t = fig.add_axes([0.18, 0.15, 0.1, 0.7])
 
-    ej2t.axis("off")
-    ej3t.axis("off")
-    ej4t.axis("off")
-    ej5t.axis("off")
-    ej6t.axis("off")
+    # Ocultar los ejes de las tablas
+    for ax in [ej2t, ej3t, ej4t, ej5t, ej6t]:
+        ax.axis("off")
 
-    ej1s.set_visible(False)
-    ej2s.set_visible(False)
-    ej3s.set_visible(False)
-    ej4s.set_visible(False)
-    ej5s.set_visible(False)
-    ej6s.set_visible(False)
-    ej2t.set_visible(False)
-    ej3t.set_visible(False)
-    ej4t.set_visible(False)
-    ej5t.set_visible(False)
-    ej6t.set_visible(False)
+    # Ocultar gráficas ampliadas inicialmente
+    hide_axes([
+        ej1s, ej2s, ej3s, ej4s, ej5s, ej6s,
+        ej2t, ej3t, ej4t, ej5t, ej6t
+    ])
 
+    # RadioButtons
     rax = fig.add_axes([0.01, 0.3, 0.12, 0.4])
-    radio = RadioButtons(rax, ("Todos", "Vector", "Presion", "Altitud", "Convergencia", "Velocidad", "Energia"))
 
+    radio = RadioButtons(
+        rax,
+        (
+            "Todos",
+            "Vector",
+            "Presion",
+            "Altitud",
+            "Convergencia",
+            "Velocidad",
+            "Energia"
+        )
+    )
+
+    # Slider de temperatura crítica
     sax = fig.add_axes([0.9, 0.15, 0.03, 0.65])
-    slider = Slider(ax=sax, label='Temperatura Critica', valmin=-20, valmax=0, valinit=-10, valstep=1, orientation='vertical')
+
+    slider = Slider(
+        ax=sax,
+        label="Temperatura Critica",
+        valmin=-20,
+        valmax=0,
+        valinit=-10,
+        valstep=1,
+        orientation="vertical"
+    )
 
     sax.set_visible(False)
 
-    def change_view(label):
-        ej1s.set_visible(False)
-        ej2s.set_visible(False)
-        ej3s.set_visible(False)
-        ej4s.set_visible(False)
-        ej5s.set_visible(False)
-        ej6s.set_visible(False)
-        ej1g.set_visible(False)
-        ej2g.set_visible(False)
-        ej3g.set_visible(False)
-        ej4g.set_visible(False)
-        ej5g.set_visible(False)
-        ej6g.set_visible(False)
-        sax.set_visible(False)
-        ej2t.set_visible(False)
-        ej3t.set_visible(False)
-        ej4t.set_visible(False)
-        ej5t.set_visible(False)
-        ej6t.set_visible(False)
+    # --------------------------------------------------------
+    # CAMBIO DE VISTA
+    # --------------------------------------------------------
 
+    def change_view(label):
+
+        # Ocultar todas las gráficas y tablas
+        hide_axes([
+            ej1s, ej2s, ej3s, ej4s, ej5s, ej6s,
+            ej1g, ej2g, ej3g, ej4g, ej5g, ej6g,
+            ej2t, ej3t, ej4t, ej5t, ej6t,
+            sax
+        ])
+
+        # Mostrar la vista seleccionada
         if label == "Todos":
-            ej1g.set_visible(True)
-            ej2g.set_visible(True)
-            ej3g.set_visible(True)
-            ej4g.set_visible(True)
-            ej5g.set_visible(True)
-            ej6g.set_visible(True)
+
+            show_axes([
+                ej1g, ej2g, ej3g,
+                ej4g, ej5g, ej6g
+            ])
+
         elif label == "Vector":
-            ej1s.set_visible(True)
+
+            show_axes([ej1s])
+
         elif label == "Presion":
-            ej2s.set_visible(True)
-            ej2t.set_visible(True)
+
+            show_axes([ej2s, ej2t])
+
         elif label == "Altitud":
-            ej3s.set_visible(True)
-            ej3t.set_visible(True)
+
+            show_axes([ej3s, ej3t])
+
         elif label == "Convergencia":
-            ej4s.set_visible(True)
-            sax.set_visible(True)
-            ej4t.set_visible(True)
+
+            show_axes([ej4s, ej4t, sax])
+
         elif label == "Velocidad":
-            ej5s.set_visible(True)
-            ej5t.set_visible(True)
+
+            show_axes([ej5s, ej5t])
+
         elif label == "Energia":
-            ej6s.set_visible(True)
-            ej6t.set_visible(True)
+
+            show_axes([ej6s, ej6t])
 
         fig.canvas.draw_idle()
 
+    # --------------------------------------------------------
+    # ACTUALIZACIÓN DE TEMPERATURA
+    # --------------------------------------------------------
+
     def update_temp(ntemp):
+
         ej4g.clear()
         ej4s.clear()
-        physics.solve_4(ej4g, ej4s, ntemp, ej4t)
+        ej4t.clear()
+
+        ej4t.axis("off")
+
+        # Recalcular la convergencia con la nueva temperatura
+        physics.solve_4(ntemp)
+
+        fig.canvas.draw_idle()
 
     radio.on_clicked(change_view)
     slider.on_changed(update_temp)
 
-    return ej1g, ej2g, ej3g, ej4g, ej5g, ej6g, ej1s, ej2s, ej3s, ej4s, ej5s, ej6s, radio, slider, ej2t, ej3t, ej4t, ej5t, ej6t
+    return radio, slider
 
-def display_1(v, ejg, ejs): #vector
 
-    ejg.quiver(0, 0, 0, v[0], v[1], v[2],
-            color="red",
-            arrow_length_ratio=0.08)
+# ============================================================
+# MOSTRAR RESULTADOS
+# ============================================================
 
-    ejg.set_xlabel("X")
-    ejg.set_ylabel("Y")
-    ejg.set_zlabel("Z")
+def display_results(radio, slider):
 
-    ejg.set_title(f"Vector de Coeficietes de Calibracion\nV = ({v[0]:.2f}, {v[1]:.2f}, {v[2]:.2f})")
+    # Se mantienen las referencias activas durante plt.show()
+    _ = radio, slider
 
-    margin = 1.2
+    plt.show()
 
-    ejg.set_xlim(0, v[0] * margin)
-    ejg.set_ylim(0, v[1] * margin)
-    ejg.set_zlim(0, v[2] * margin)
 
-    ejs.quiver(0, 0, 0, v[0], v[1], v[2],
-        color="red",
-        arrow_length_ratio=0.08)
+# ============================================================
+# EJERCICIO 1: VECTOR DE CALIBRACIÓN
+# ============================================================
 
-    ejs.set_xlabel("X")
-    ejs.set_ylabel("Y")
-    ejs.set_zlabel("Z")
+def display_1(v):
 
-    ejs.set_title(f"Vector de Coeficietes de Calibracion\nV = ({v[0]:.2f}, {v[1]:.2f}, {v[2]:.2f})")
+    plot_vector_3d(ej1g, v)
+    plot_vector_3d(ej1s, v)
 
-    margin = 1.2
 
-    ejs.set_xlim(0, v[0] * margin)
-    ejs.set_ylim(0, v[1] * margin)
-    ejs.set_zlim(0, v[2] * margin)
+# ============================================================
+# EJERCICIO 2: CALIBRACIÓN DEL ALTÍMETRO
+# ============================================================
 
-def display_2(m, n, v, lnP, ejg, ejs, ejt):   #float, float, vector, vector
-    ejg.scatter(v, lnP, color="green")
+def display_2(m, n, v, lnP):
 
-    ejg.plot([v[0], v[-1]],[(v[0] * m) + n, (v[-1] * m) + n],color="green")
+    for ax in [ej2g, ej2s]:
 
-    ejg.set_xlabel("Voltage (Voltios)")
-    ejg.set_ylabel("ln(Presion)")
-    ejg.set_title("Recta de ajuste Voltage frente Ln(Presion)")
+        ax.scatter(v, lnP, color="green")
 
-    ejs.scatter(v, lnP, color="green")
+        ax.plot(
+            [v[0], v[-1]],
+            [(v[0] * m) + n, (v[-1] * m) + n],
+            color="green"
+        )
 
-    ejs.plot([v[0], v[-1]],[(v[0] * m) + n, (v[-1] * m) + n],color="green")
+        ax.set_xlabel("Voltaje (Voltios)")
+        ax.set_ylabel("ln(Presion)")
+        ax.set_title("Recta de ajuste Voltaje frente Ln(Presion)")
 
-    ejs.set_xlabel("Voltage (Voltios)")
-    ejs.set_ylabel("ln(Presion)")
-    ejs.set_title("Recta de ajuste Voltage frente Ln(Presion)")
+    # Tabla de coeficientes
+    datos = [[
+        mathematics.round_22(m),
+        mathematics.round_22(n)
+    ]]
 
-    datos = [[mathematics.round_22(m),mathematics.round_22(n)]]
-
-    tabla = ejt.table(
+    tabla = ej2t.table(
         cellText=datos,
         colLabels=["m", "n"],
         loc="center"
     )
 
-    ejt.text(
+    ej2t.text(
         0.5, 0.6,
         "f(x) = mx+n",
-        transform=ejt.transAxes,
+        transform=ej2t.transAxes,
         ha="center",
         va="bottom",
         fontsize=12
     )
 
-    for x in range(2):
-        tabla[(x, 0)].set_height(0.05)
-        tabla[(x, 1)].set_height(0.05)
+    for row in range(2):
+        for col in range(2):
+            tabla[(row, col)].set_height(0.05)
 
 
+# ============================================================
+# EJERCICIO 3: ALTITUD FRENTE AL TIEMPO
+# ============================================================
 
-def display_3(h_reg, t_reg, t_telemetria, altitud_cruda, ejg, ejs, ejt, poly_coef):
-    ejg.scatter(t_telemetria, altitud_cruda, color="blue")
-    ejg.plot(t_reg, h_reg, color="blue")
+def display_3(h_reg, t_reg, t_telemetria, altitud_cruda, poly_coef):
 
-    ejg.set_xlabel("Tiempo (segundos)")
-    ejg.set_ylabel("Altitud (metros)")
-    ejg.set_title("Altitud frente Tiempo Interpolada")
+    for ax in [ej3g, ej3s]:
 
-    ejs.scatter(t_telemetria, altitud_cruda, color="blue")
-    ejs.plot(t_reg, h_reg, color="blue")
+        ax.scatter(
+            t_telemetria,
+            altitud_cruda,
+            color="blue"
+        )
 
-    ejs.set_xlabel("Tiempo (segundos)")
-    ejs.set_ylabel("Altitud (metros)")
-    ejs.set_title("Altitud frente Tiempo Interpolada")
+        ax.plot(
+            t_reg,
+            h_reg,
+            color="blue"
+        )
 
-    datos = [[t, h] for t, h in zip(["C0", "C1", "C2"], [mathematics.round_22(i) for i in poly_coef])]
+        ax.set_xlabel("Tiempo (segundos)")
+        ax.set_ylabel("Altitud (metros)")
+        ax.set_title("Altitud frente Tiempo Interpolada")
 
-    tabla = ejt.table(
+    # Redondear los coeficientes para mostrarlos en la tabla
+    coef_redondeados = [
+        round(poly_coef[0], 2),
+        round(poly_coef[1], 2),
+        round(poly_coef[2], 3),
+        round(poly_coef[3], 4),
+        round(poly_coef[4], 6)
+    ]
+
+    nombres = ["C0", "C1", "C2", "C3", "C4"]
+
+    datos = [
+        [nombre, coef]
+        for nombre, coef in zip(nombres, coef_redondeados)
+    ]
+
+    tabla = ej3t.table(
         cellText=datos,
         colLabels=["Cn", "Valor"],
         loc="center"
     )
 
-    ejt.text(
-        0.5, 0.65,
-        "P(x) = C0 + C1x + C2x^2",
-        transform=ejt.transAxes,
+    ej3t.text(
+        0.55, 0.70,
+        "P(x) = C0 + C1x + C2x^2 + C3x^3 + C4x^4",
+        transform=ej3t.transAxes,
         ha="center",
         va="bottom",
         fontsize=12
     )
 
-    for x in range(4):
-        tabla[(x, 0)].set_height(0.05)
-        tabla[(x, 1)].set_height(0.05)
+    for row in range(6):
+        for col in range(2):
+            tabla[(row, col)].set_height(0.05)
 
-def display_4(value, iteration_index, iteration_value, ejg, ejs, t, ejt):
-    ejg.plot(iteration_index, iteration_value, color="purple")
 
-    ejg.set_xlabel("Indice de iteracion")
-    ejg.set_ylabel("Valor de la iteracion (segundos)")
-    ejg.set_title(f"Conv. de T(t) a {t} grados \n Resultado de la convergencia = {value:.2f} s")
+# ============================================================
+# EJERCICIO 4: CONVERGENCIA DE TEMPERATURA
+# ============================================================
 
-    ejs.plot(iteration_index, iteration_value, color="purple")
+def display_4(value, iteration_index, iteration_value, t):
 
-    ejs.set_xlabel("Indice de iteracion")
-    ejs.set_ylabel("Valor de la iteracion (segundos)")
-    ejs.set_title(f"Conv. de T(t) a {t} grados \n Resultado de la convergencia = {value:.2f} s")
+    for ax in [ej4g, ej4s]:
 
-    datos = [[t, f"{h:.14f}"] for t, h in zip([int(x) for x in iteration_index][0:200:2], iteration_value[0:200:2])]
+        ax.plot(
+            iteration_index,
+            iteration_value,
+            color="purple"
+        )
 
-    tabla = ejt.table(
+        ax.set_xlabel("Indice de iteracion")
+        ax.set_ylabel("Valor de la iteracion (segundos)")
+
+        ax.set_title(
+            f"Conv. de T(t) a {t} grados\n"
+            f"Resultado de la convergencia = {value:.2f} s"
+        )
+
+    # Mostrar una iteración de cada dos en la tabla
+    datos = [
+        [int(index), f"{iteration:.14f}"]
+        for index, iteration in zip(
+            iteration_index[0:200:2],
+            iteration_value[0:200:2]
+        )
+    ]
+
+    tabla = ej4t.table(
         cellText=datos,
         colLabels=["Indice", "Valor de iteracion"],
         loc="center"
@@ -255,31 +402,63 @@ def display_4(value, iteration_index, iteration_value, ejg, ejs, t, ejt):
     tabla.auto_set_font_size(False)
     tabla.set_fontsize(12)
 
-    for x in range(len(iteration_value[0:200:2])+1):
-        tabla[(x, 0)].set_width(0.25)
-        tabla[(x, 1)].set_width(0.75)
+    for row in range(len(datos) + 1):
 
-    for x in range(len(iteration_value[0:200:2])+1):
-        tabla[(x, 0)].set_height(0.03)
-        tabla[(x, 1)].set_height(0.03)
+        tabla[(row, 0)].set_width(0.25)
+        tabla[(row, 1)].set_width(0.75)
 
-def display_5(tiempos, velocidades, ejg, ejs, ejt):
-    ejg.plot(tiempos, velocidades, color="orange")
+        tabla[(row, 0)].set_height(0.03)
+        tabla[(row, 1)].set_height(0.03)
 
-    ejg.set_xlabel("Tiempo (segundos)")
-    ejg.set_ylabel("Veocidad (m/s)")
-    ejg.set_title("Velocidad de la Sonda frente el Tiempo")
 
-    ejs.plot(tiempos, velocidades, color="orange")
-    ejs.plot(tiempos[0:200:5], velocidades[0:200:5], marker = ".", markerfacecolor = "orange", markeredgecolor = "red", linestyle = "none")
+# ============================================================
+# EJERCICIO 5: VELOCIDAD FRENTE AL TIEMPO
+# ============================================================
 
-    ejs.set_xlabel("Tiempo (segundos)")
-    ejs.set_ylabel("Veocidad (m/s)")
-    ejs.set_title("Velocidad de la Sonda frente el Tiempo")
+def display_5(tiempos, velocidades):
 
-    datos = [[t, h] for t, h in zip([mathematics.round_22(x) for x in tiempos][0:200:5], [mathematics.round_22(x) for x in velocidades][0:200:5])]
+    ej5g.plot(
+        tiempos,
+        velocidades,
+        color="orange"
+    )
 
-    tabla = ejt.table(
+    ej5g.set_xlabel("Tiempo (segundos)")
+    ej5g.set_ylabel("Velocidad (m/s)")
+    ej5g.set_title("Velocidad de la Sonda frente el Tiempo")
+
+    ej5s.plot(
+        tiempos,
+        velocidades,
+        color="orange"
+    )
+
+    ej5s.plot(
+        tiempos[0:200:5],
+        velocidades[0:200:5],
+        marker=".",
+        markerfacecolor="orange",
+        markeredgecolor="red",
+        linestyle="none"
+    )
+
+    ej5s.set_xlabel("Tiempo (segundos)")
+    ej5s.set_ylabel("Velocidad (m/s)")
+    ej5s.set_title("Velocidad de la Sonda frente el Tiempo")
+
+    # Tabla de tiempos y velocidades
+    datos = [
+        [
+            mathematics.round_22(t),
+            mathematics.round_22(v)
+        ]
+        for t, v in zip(
+            tiempos[0:200:5],
+            velocidades[0:200:5]
+        )
+    ]
+
+    tabla = ej5t.table(
         cellText=datos,
         colLabels=["Tiempo", "Velocidad"],
         loc="center"
@@ -288,27 +467,68 @@ def display_5(tiempos, velocidades, ejg, ejs, ejt):
     tabla.auto_set_font_size(False)
     tabla.set_fontsize(8)
 
-    for x in range(len(tiempos[0:200:10])+1):
-        tabla[(x, 0)].set_height(0.03)
-        tabla[(x, 1)].set_height(0.03)
+    for row in range(len(datos) + 1):
 
-def display_6(energia, tiempo, ejg, ejs, ejt):
-    ejg.plot(tiempo, energia, color="brown")
+        tabla[(row, 0)].set_height(0.03)
+        tabla[(row, 1)].set_height(0.03)
 
-    ejg.set_xlabel("Tiempo (segundos)")
-    ejg.set_ylabel("Energia (Julios)")
-    ejg.set_title(f"Energia total consumida = {sum(energia)-energia[-1]:.2f} Julios")
 
-    ejs.plot(tiempo, energia, color="brown")
-    ejs.plot(tiempo[0:200:5], energia[0:200:5], marker = ".", markerfacecolor = "brown", markeredgecolor = "black", linestyle = "none")
+# ============================================================
+# EJERCICIO 6: ENERGÍA CONSUMIDA
+# ============================================================
 
-    ejs.set_xlabel("Tiempo (segundos)")
-    ejs.set_ylabel("Energia (Julios)")
-    ejs.set_title(f"Energia total consumida = {sum(energia)-energia[-1]:.2f} Julios")
+def display_6(energia, tiempo):
 
-    datos = [[t, h] for t, h in zip([mathematics.round_22(x) for x in tiempo][0:200:5], [mathematics.round_22(x) for x in energia][0:200:5])]
+    energia_total = sum(energia) - energia[-1]
 
-    tabla = ejt.table(
+    ej6g.plot(
+        tiempo,
+        energia,
+        color="brown"
+    )
+
+    ej6g.set_xlabel("Tiempo (segundos)")
+    ej6g.set_ylabel("Energia (Julios)")
+
+    ej6g.set_title(
+        f"Energia total consumida = {energia_total:.2f} Julios"
+    )
+
+    ej6s.plot(
+        tiempo,
+        energia,
+        color="brown"
+    )
+
+    ej6s.plot(
+        tiempo[0:200:5],
+        energia[0:200:5],
+        marker=".",
+        markerfacecolor="brown",
+        markeredgecolor="black",
+        linestyle="none"
+    )
+
+    ej6s.set_xlabel("Tiempo (segundos)")
+    ej6s.set_ylabel("Energia (Julios)")
+
+    ej6s.set_title(
+        f"Energia total consumida = {energia_total:.2f} Julios"
+    )
+
+    # Tabla de tiempos y energía
+    datos = [
+        [
+            mathematics.round_22(t),
+            mathematics.round_22(e)
+        ]
+        for t, e in zip(
+            tiempo[0:200:5],
+            energia[0:200:5]
+        )
+    ]
+
+    tabla = ej6t.table(
         cellText=datos,
         colLabels=["Tiempo", "Energia"],
         loc="center"
@@ -317,9 +537,16 @@ def display_6(energia, tiempo, ejg, ejs, ejt):
     tabla.auto_set_font_size(False)
     tabla.set_fontsize(8)
 
-    for x in range(len(tiempo[0:200:10])+1):
-        tabla[(x, 0)].set_height(0.03)
-        tabla[(x, 1)].set_height(0.03)
+    for row in range(len(datos) + 1):
+
+        tabla[(row, 0)].set_height(0.03)
+        tabla[(row, 1)].set_height(0.03)
+
+
+# ============================================================
+# MAIN
+# ============================================================
 
 if __name__ == "__main__":
+
     print("hello world!")

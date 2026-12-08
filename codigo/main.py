@@ -1,16 +1,30 @@
 
-#*********************************************************************************
-# Analisis de telemetria y Ascenso de una Sonda Meteorologica Estratosferica
-#*********************************************************************************
+# ************************************************************
+# Análisis de telemetría y ascenso de una sonda meteorológica
+# estratosférica
+# ************************************************************
 
 import physics
 import gui
 
+
 def main():
-    ej1g, ej2g, ej3g, ej4g, ej5g, ej6g, ej1s, ej2s, ej3s, ej4s, ej5s, ej6s, radio, slider, ej2t, ej3t, ej4t, ej5t, ej6t = gui.crea_ejes()
-    physics.solve(ej1g, ej2g, ej3g, ej4g, ej5g, ej6g, ej1s, ej2s, ej3s, ej4s, ej5s, ej6s, -10, ej2t, ej3t, ej4t, ej5t, ej6t)
+
+    # Se tienen que pasar radio y slider como argumentos
+    # para mantener las referencias activas durante todo
+    # el código y permitir que los controles funcionen.
+
+    radio, slider = gui.crea_ejes()
+
+    physics.solve(-10)
+
     gui.display_results(radio, slider)
 
 
+# ============================================================
+# MAIN
+# ============================================================
+
 if __name__ == "__main__":
+
     main()
