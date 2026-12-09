@@ -48,7 +48,10 @@ def my_solve_system(A, b):  # matrix, vector
         for f in range(c + 1, filas):
 
             if B[c, c] == 0:
-                swap_row = np.flatnonzero(B[c:, c] != 0)[0] + c
+                for i in range(c + 1, filas):
+                    if B[i, c] != 0:
+                        swap_row = i
+                        break
 
                 B[[c, swap_row]] = B[[swap_row, c]]
                 v[[c, swap_row]] = v[[swap_row, c]]
@@ -80,7 +83,8 @@ def my_solve_system(A, b):  # matrix, vector
 
 def my_lin_minim_cuad(a, b):  # vector, vector
 
-    A = np.column_stack((np.ones(len(a)), a))
+    A = np.column_stack((a**0,
+                         a**1))
 
     At = my_transpose(A)
 
@@ -114,19 +118,18 @@ def find_up_bound(value, vector):  # float, vector
 # AJUSTE POLINÓMICO DE GRADO 4
 #***********************************************************************
 
-def my_4deg_minim_cuad(t_reg, t_crud, a_crud):
+def my_4deg_minim_cuad(t_reg, t_crud, a_crud):  # vector, vector, vector
 
     t_reg = np.asarray(t_reg)
     t_crud = np.asarray(t_crud)
     a_crud = np.asarray(a_crud)
 
-    A = np.column_stack((
-        np.ones(len(t_crud)),
-        t_crud,
-        t_crud**2,
-        t_crud**3,
-        t_crud**4
-    ))
+    A = np.column_stack((t_crud**0,
+                         t_crud**1,
+                         t_crud**2,
+                         t_crud**3,
+                         t_crud**4
+                         ))
 
     At = my_transpose(A)
 
@@ -152,7 +155,7 @@ def my_4deg_minim_cuad(t_reg, t_crud, a_crud):
 # hemos usado el metodo de biseccion porque, aunque la convergencia so sea tan eficiente, 
 # es un metodo muy preciso que ademas evita errores con las derivadas e indeterminacioens
 
-def my_binary_search(range, f, target):
+def my_binary_search(range, f, target):     # vector, function, float
 
     lw_bnd = range[0]
     up_bnd = range[-1]
@@ -166,7 +169,7 @@ def my_binary_search(range, f, target):
 
     while True:
 
-# Se toma la torlerancia minima de puython porque en este caso, se resuelve en relativamente pocas iteraciones, alrededor de 50
+# Se toma la torlerancia minima de python porque en este caso, se resuelve en relativamente pocas iteraciones, alrededor de 50
 
         if buffer == mid:
             return mid, np.array(iteration_index), np.array(iteration_value)
@@ -197,7 +200,7 @@ def my_binary_search(range, f, target):
 # INTERPOLACIÓN LINEAL Y VELOCIDAD
 #***********************************************************************
 
-def my_lin_interpolate(t_reg, h_reg):
+def my_lin_interpolate(t_reg, h_reg):   # vector, vector
 
     t_reg = np.asarray(t_reg)
     h_reg = np.asarray(h_reg)
@@ -228,7 +231,7 @@ def my_lin_interpolate(t_reg, h_reg):
 # CÁLCULO DE ENERGÍA
 #***********************************************************************
 
-def my_calc_energy(tiempo, velocidad):
+def my_calc_energy(tiempo, velocidad):  # vector, vector
 
     tiempo = np.asarray(tiempo)
     velocidad = np.asarray(velocidad)
@@ -248,26 +251,9 @@ def my_calc_energy(tiempo, velocidad):
 
 
 #***********************************************************************
-# REDONDEO
-#***********************************************************************
-
-def round_22(x):  # float
-    return round(x, 2)
-
-
-#***********************************************************************
 # MAIN
 #***********************************************************************
 
 if __name__ == "__main__":
 
-    print(
-        my_solve_system(
-            np.array([
-                [1, 2, 3],
-                [4, 5, 6],
-                [7, 8, 10]
-            ]),
-            np.array([3, 2, 1])
-        )
-    )
+    print("Hello world")

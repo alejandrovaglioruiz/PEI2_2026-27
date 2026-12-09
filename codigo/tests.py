@@ -1,5 +1,6 @@
 import mathematics
 from numpy import array, allclose
+import numpy as np
 
 def run_test():
 
@@ -52,16 +53,19 @@ def run_test():
         print("find_up_bound         test failed")
 
     # interpolate
-    h_reg, poly_coef = mathematics.my_2deg_minim_cuad(
-        array([0, 1, 2]),
+    h_reg, poly_coef = mathematics.my_4deg_minim_cuad(
+        array([0, 1, 2, 3]),
         array([0, 1, 2, 3]),
         array([1, 6, 17, 34])
     )
 
-    if (abs(poly_coef - array([1, 2, 3])) < 1e-10).all():
-        print("interpolate           test successful")
+    expected = array([1, 6, 17, 34])
+
+    if np.all(abs(h_reg - expected) < 1e-10):
+        print("my_4deg_minim_cuad    test successful")
     else:
-        print("interpolate           test failed")
+        print("my_4deg_minim_cuad    test failed")
+
 
     def f(x):
         return x**2
