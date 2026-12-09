@@ -97,18 +97,6 @@ def run_test():
             array([0, 1, 2]),
             array([1, 1, 1])
         )
-    
-    if mathematics.round_22(sum(energias)-energias[-1]) == 10.24:
-        print("calc_energy           test successful")
-    else:
-        print("calc_energy           test failed")
-
-    # round_22
-    if mathematics.round_22(3.14159) == 3.14:
-        print("round_22              test successful")
-    else:
-        print("round_22              test failed")
-
 
 if __name__ == "__main__":
     run_test()

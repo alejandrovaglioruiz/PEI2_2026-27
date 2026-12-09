@@ -145,7 +145,16 @@ def crea_ejes():
             "Convergencia",
             "Velocidad",
             "Energia"
-        )
+        ),
+        radio_props={
+            's': 150,
+            'facecolor': '#3498DB',
+            'edgecolor': '#333333'
+        },
+        label_props={
+            'fontsize': [11],
+            'color': ['#333333']
+        }
     )
 
     # Slider de temperatura crítica
