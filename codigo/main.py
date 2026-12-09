@@ -14,11 +14,11 @@ def main():
     # para mantener las referencias activas durante todo
     # el código y permitir que los controles funcionen.
 
-    radio, slider = gui.crea_ejes()
+    radio, slider1, slider2 = gui.crea_ejes()
 
-    physics.solve(-10)
+    physics.solve(-10, 145)
 
-    gui.display_results(radio, slider)
+    gui.display_results(radio, slider1, slider2)
 
 
 #***********************************************************************

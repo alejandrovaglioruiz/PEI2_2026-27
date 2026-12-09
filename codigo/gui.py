@@ -1,4 +1,3 @@
-
 import matplotlib.pyplot as plt
 from matplotlib.widgets import RadioButtons, Slider
 
@@ -119,7 +118,7 @@ def crea_ejes():
     ej5s = fig.add_axes([0.35, 0.15, 0.6, 0.7])
     ej5t = fig.add_axes([0.18, 0.15, 0.1, 0.7])
 
-    ej6s = fig.add_axes([0.35, 0.15, 0.6, 0.7])
+    ej6s = fig.add_axes([0.35, 0.15, 0.5, 0.7])
     ej6t = fig.add_axes([0.18, 0.15, 0.1, 0.7])
 
     # Ocultar los ejes de las tablas
@@ -158,10 +157,10 @@ def crea_ejes():
     )
 
     # Slider de temperatura crítica
-    sax = fig.add_axes([0.9, 0.15, 0.03, 0.65])
+    sax1 = fig.add_axes([0.9, 0.15, 0.03, 0.65])
 
-    slider = Slider(
-        ax=sax,
+    slider1 = Slider(
+        ax=sax1,
         label="Temperatura Critica",
         valmin=-20,
         valmax=0,
@@ -170,7 +169,24 @@ def crea_ejes():
         orientation="vertical"
     )
 
-    sax.set_visible(False)
+    sax1.set_visible(False)
+    slider1.set_active(False)
+
+    # Slider de energia
+    sax2 = fig.add_axes([0.9, 0.15, 0.03, 0.65])
+
+    slider2 = Slider(
+        ax=sax2,
+        label="Energia consuminda en t =",
+        valmin=0,
+        valmax=145,
+        valinit=145,
+        valstep=1,
+        orientation="vertical"
+    )
+
+    sax2.set_visible(False)
+    slider2.set_active(False)
 
     # --------------------------------------------------------
     # CAMBIO DE VISTA
@@ -183,8 +199,10 @@ def crea_ejes():
             ej1s, ej2s, ej3s, ej4s, ej5s, ej6s,
             ej1g, ej2g, ej3g, ej4g, ej5g, ej6g,
             ej2t, ej3t, ej4t, ej5t, ej6t,
-            sax
+            sax1, sax2
         ])
+        slider1.set_active(False)
+        slider2.set_active(False)
 
         # Mostrar la vista seleccionada
         if label == "Todos":
@@ -208,7 +226,8 @@ def crea_ejes():
 
         elif label == "Convergencia":
 
-            show_axes([ej4s, ej4t, sax])
+            show_axes([ej4s, ej4t, sax1])
+            slider1.set_active(True)
 
         elif label == "Velocidad":
 
@@ -216,7 +235,8 @@ def crea_ejes():
 
         elif label == "Energia":
 
-            show_axes([ej6s, ej6t])
+            show_axes([ej6s, ej6t, sax2])
+            slider2.set_active(True)
 
         fig.canvas.draw_idle()
 
@@ -237,20 +257,35 @@ def crea_ejes():
 
         fig.canvas.draw_idle()
 
-    radio.on_clicked(change_view)
-    slider.on_changed(update_temp)
+    def update_energy(value):
 
-    return radio, slider
+        ej6g.clear()
+        ej6s.clear()
+        ej6t.clear()
+
+        ej6t.axis("off")
+
+        # Recalcular la energia total consumida
+
+        physics.solve_6(value)
+
+        fig.canvas.draw_idle()
+
+    radio.on_clicked(change_view)
+    slider1.on_changed(update_temp)
+    slider2.on_changed(update_energy)
+
+    return radio, slider1, slider2
 
 
 #***********************************************************************
 # MOSTRAR RESULTADOS
 #***********************************************************************
 
-def display_results(radio, slider):
+def display_results(radio, slider1, slider2):
 
     # Se mantienen las referencias activas durante plt.show()
-    _ = radio, slider
+    _ = radio, slider1, slider2
 
     plt.show()
 
@@ -486,9 +521,13 @@ def display_5(tiempos, velocidades):
 # EJERCICIO 6: ENERGÍA CONSUMIDA
 #***********************************************************************
 
-def display_6(energia, tiempo):
+def display_6(energia, tiempo, valor):
 
-    energia_total = sum(energia) - energia[-1]
+    t_integral = [i for i in range(len(tiempo)) if tiempo[i] >= valor][0]
+
+    energia_total = sum(energia[:t_integral])
+    energia_area = energia[:t_integral+1]
+    tiempo_area = tiempo[:t_integral+1]
 
     ej6g.plot(
         tiempo,
@@ -496,11 +535,25 @@ def display_6(energia, tiempo):
         color="brown"
     )
 
+    xmin, xmax = ej6g.get_xlim()
+    ymin, ymax = ej6g.get_ylim()
+
+    ej6g.fill_between(
+        tiempo_area, 
+        energia_area, 
+        0, 
+        color="brown", 
+        alpha=0.3
+    )
+
+    ej6g.set_xlim(xmin, xmax)
+    ej6g.set_ylim(ymin, ymax)
+
     ej6g.set_xlabel("Tiempo (segundos)")
-    ej6g.set_ylabel("Energia (Julios)")
+    ej6g.set_ylabel("Potencia (Vatios)")
 
     ej6g.set_title(
-        f"Energia total consumida = {energia_total:.2f} Julios"
+        rf"$Energia\ tot.\ consumida\ = \int_0^{{{valor}}} P(t)\,dt = {energia_total:.2f}\ J$"
     )
 
     ej6s.plot(
@@ -508,6 +561,20 @@ def display_6(energia, tiempo):
         energia,
         color="brown"
     )
+
+    xmins, xmaxs = ej6s.get_xlim()
+    ymins, ymaxs = ej6s.get_ylim()
+
+    ej6s.fill_between(
+        tiempo_area, 
+        energia_area, 
+        0, 
+        color="brown", 
+        alpha=0.3
+    )
+
+    ej6s.set_xlim(xmins, xmaxs)
+    ej6s.set_ylim(ymins, ymaxs)
 
     ej6s.plot(
         tiempo[0:200:5],
@@ -522,7 +589,7 @@ def display_6(energia, tiempo):
     ej6s.set_ylabel("Energia (Julios)")
 
     ej6s.set_title(
-        f"Energia total consumida = {energia_total:.2f} Julios"
+        rf"$Energia\ tot.\ consumida\ = \int_0^{{{valor}}} P(t)\,dt = {energia_total:.2f}\ J$"
     )
 
     # Tabla de tiempos y energía

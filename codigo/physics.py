@@ -104,14 +104,14 @@ def get_v():
 # EJECUCIÓN GENERAL
 #***********************************************************************
 
-def solve(temp):
+def solve(temp, energ):
 
     solve_1()
     solve_2()
     solve_3()
     solve_4(temp)
     solve_5()
-    solve_6()
+    solve_6(energ)
 
 
 #***********************************************************************
@@ -259,7 +259,7 @@ def solve_5():
 # EJERCICIO 6: CÁLCULO DE ENERGÍA
 #***********************************************************************
 
-def solve_6():
+def solve_6(valor):
 
     # Energía ≈ 1165 J en 145 s, unos 8 W de media:
     # razonable para un calefactor pequeño.
@@ -269,7 +269,7 @@ def solve_6():
         get_v()
     )
 
-    gui.display_6(energy, get_t())
+    gui.display_6(energy, get_t(), valor)
 
 
 #***********************************************************************
