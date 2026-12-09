@@ -83,8 +83,8 @@ def my_solve_system(A, b):  # matrix, vector
 
 def my_lin_minim_cuad(a, b):  # vector, vector
 
-    A = np.column_stack((a**0,
-                         a**1))
+    A = np.column_stack((np.ones(len(a)),
+                         a))
 
     At = my_transpose(A)
 
@@ -124,8 +124,8 @@ def my_4deg_minim_cuad(t_reg, t_crud, a_crud):  # vector, vector, vector
     t_crud = np.asarray(t_crud)
     a_crud = np.asarray(a_crud)
 
-    A = np.column_stack((t_crud**0,
-                         t_crud**1,
+    A = np.column_stack((np.ones(len(t_crud)),
+                         t_crud,
                          t_crud**2,
                          t_crud**3,
                          t_crud**4

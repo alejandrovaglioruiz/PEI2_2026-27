@@ -290,7 +290,7 @@ def display_2(m, n, v, lnP):
 
     ej2t.text(
         0.5, 0.6,
-        "f(x) = mx+n",
+        r"$f(x) = mx+n$",
         transform=ej2t.transAxes,
         ha="center",
         va="bottom",
@@ -335,7 +335,7 @@ def display_3(h_reg, t_reg, t_telemetria, altitud_cruda, poly_coef):
         round(poly_coef[4], 6)
     ]
 
-    nombres = ["C0", "C1", "C2", "C3", "C4"]
+    nombres = [r"$C_{0}$", r"$C_{1}$", r"$C_{2}$", r"$C_{3}$", r"$C_{4}$"]
 
     datos = [
         [nombre, coef]
@@ -350,7 +350,7 @@ def display_3(h_reg, t_reg, t_telemetria, altitud_cruda, poly_coef):
 
     ej3t.text(
         0.55, 0.70,
-        "P(x) = C0 + C1x + C2x^2 + C3x^3 + C4x^4",
+        r"$P(x) = C_{0} + C_{1}x + C_{2}x^2 + C_{3}x^3 + C_{4}x^4$",
         transform=ej3t.transAxes,
         ha="center",
         va="bottom",
