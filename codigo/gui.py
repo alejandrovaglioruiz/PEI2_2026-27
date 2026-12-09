@@ -177,7 +177,7 @@ def crea_ejes():
 
     slider2 = Slider(
         ax=sax2,
-        label="Energia consuminda en t =",
+        label="Energia consuminda \n en tiempo (s)",
         valmin=0,
         valmax=145,
         valinit=145,
