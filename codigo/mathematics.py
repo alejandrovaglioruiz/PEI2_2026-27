@@ -2,7 +2,7 @@ import numpy as np
 
 
 #***********************************************************************
-# OPERACIONES MATRICIALES
+# OPERACIONES MATRICIALES 
 #***********************************************************************
 
 def my_dot(A, X):  # vector, vector
