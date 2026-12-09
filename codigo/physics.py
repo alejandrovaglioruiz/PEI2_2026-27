@@ -225,7 +225,7 @@ def solve_4(temp):
             - temp
         )
 
-    value, iteration_index, iteration_value = mathematics.my_binary_search(
+    value, iteration_index, iteration_value = mathematics.my_biseccion(
         t_telemetria,
         T,
         0
@@ -246,7 +246,7 @@ def solve_4(temp):
 def solve_5():
 
     set_v(
-        mathematics.my_lin_interpolate(
+        mathematics.my_interpolate_dx(
             get_t(),
             get_h()
         )

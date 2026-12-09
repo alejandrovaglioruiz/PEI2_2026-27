@@ -155,7 +155,7 @@ def my_4deg_minim_cuad(t_reg, t_crud, a_crud):  # vector, vector, vector
 # hemos usado el metodo de biseccion porque, aunque la convergencia so sea tan eficiente, 
 # es un metodo muy preciso que ademas evita errores con las derivadas e indeterminacioens
 
-def my_binary_search(range, f, target):     # vector, function, float
+def my_biseccion(range, f, target):     # vector, function, float
 
     lw_bnd = range[0]
     up_bnd = range[-1]
@@ -200,28 +200,29 @@ def my_binary_search(range, f, target):     # vector, function, float
 # INTERPOLACIÓN LINEAL Y VELOCIDAD
 #***********************************************************************
 
-def my_lin_interpolate(t_reg, h_reg):   # vector, vector
+def my_interpolate_dx(t_reg, h_reg):   # vector, vector
 
     t_reg = np.asarray(t_reg)
     h_reg = np.asarray(h_reg)
 
     velocidad = np.zeros(len(t_reg))
 
-    # Diferencias centradas
+    # Diferencias centradas (interior)
     velocidad[1:-1] = (
         (h_reg[2:] - h_reg[:-2]) /
         (t_reg[2:] - t_reg[:-2])
     )
 
-    # Diferencias en los extremos
+    # Diferencia progresiva de segundo orden (inicio)
     velocidad[0] = (
-        (h_reg[2] - h_reg[0]) /
-        (t_reg[2] - t_reg[0])
+        (-3*h_reg[0] + 4*h_reg[1] - h_reg[2]) /
+        (2*(t_reg[1] - t_reg[0]))
     )
 
+    # Diferencia regresiva de segundo orden (final)
     velocidad[-1] = (
-        (h_reg[-1] - h_reg[-3]) /
-        (t_reg[-1] - t_reg[-3])
+        (3*h_reg[-1] - 4*h_reg[-2] + h_reg[-3]) /
+        (2*(t_reg[-1] - t_reg[-2]))
     )
 
     return velocidad

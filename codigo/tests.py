@@ -70,20 +70,20 @@ def run_test():
     def f(x):
         return x**2
 
-    # binary_search
-    result, iteration_index, iteration_value = mathematics.my_binary_search(
+    # biseccion
+    result, iteration_index, iteration_value = mathematics.my_biseccion(
         array([0,1,2,3,4,5,6,7,8,9,10]),
         f,
         25
     )
 
     if result == 5:
-        print("binary_search         test successful")
+        print("biseccion             test successful")
     else:
-        print("binary_search         test failed")
+        print("biseccion             test failed")
 
     # interpolate_velocidad
-    if (mathematics.my_lin_interpolate(
+    if (mathematics.my_interpolate_dx(
         array([0, 1, 2, 3]),
         array([0, 2, 4, 6])
     ) == array([2, 2, 2, 2])).all():
