@@ -521,17 +521,17 @@ def display_5(tiempos, velocidades):
 # EJERCICIO 6: ENERGÍA CONSUMIDA
 #***********************************************************************
 
-def display_6(energia, tiempo, valor):
+def display_6(energia, potencia, tiempo, valor):
 
     t_integral = [i for i in range(len(tiempo)) if tiempo[i] >= valor][0]
 
     energia_total = sum(energia[:t_integral])
-    energia_area = energia[:t_integral+1]
+    potencia_area = potencia[:t_integral+1]
     tiempo_area = tiempo[:t_integral+1]
 
     ej6g.plot(
         tiempo,
-        energia,
+        potencia,
         color="brown"
     )
 
@@ -540,7 +540,7 @@ def display_6(energia, tiempo, valor):
 
     ej6g.fill_between(
         tiempo_area, 
-        energia_area, 
+        potencia_area, 
         0, 
         color="brown", 
         alpha=0.3
@@ -558,7 +558,7 @@ def display_6(energia, tiempo, valor):
 
     ej6s.plot(
         tiempo,
-        energia,
+        potencia,
         color="brown"
     )
 
@@ -567,7 +567,7 @@ def display_6(energia, tiempo, valor):
 
     ej6s.fill_between(
         tiempo_area, 
-        energia_area, 
+        potencia_area, 
         0, 
         color="brown", 
         alpha=0.3
@@ -578,7 +578,7 @@ def display_6(energia, tiempo, valor):
 
     ej6s.plot(
         tiempo[0:200:5],
-        energia[0:200:5],
+        potencia[0:200:5],
         marker=".",
         markerfacecolor="brown",
         markeredgecolor="black",
@@ -586,7 +586,7 @@ def display_6(energia, tiempo, valor):
     )
 
     ej6s.set_xlabel("Tiempo (segundos)")
-    ej6s.set_ylabel("Energia (Julios)")
+    ej6s.set_ylabel("Potencia (Julios)")
 
     ej6s.set_title(
         rf"$Energia\ tot.\ consumida\ = \int_0^{{{valor}}} P(t)\,dt = {energia_total:.2f}\ J$"
@@ -600,13 +600,13 @@ def display_6(energia, tiempo, valor):
         ]
         for t, e in zip(
             tiempo[0:200:5],
-            energia[0:200:5]
+            potencia[0:200:5]
         )
     ]
 
     tabla = ej6t.table(
         cellText=datos,
-        colLabels=["Tiempo", "Energia"],
+        colLabels=["Tiempo", "Potencia"],
         loc="center"
     )
 

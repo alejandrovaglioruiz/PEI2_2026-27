@@ -264,12 +264,12 @@ def solve_6(valor):
     # Energía ≈ 1165 J en 145 s, unos 8 W de media:
     # razonable para un calefactor pequeño.
 
-    energy = mathematics.my_calc_energy(
+    energy, potencia = mathematics.my_calc_energy(
         get_t(),
         get_v()
     )
 
-    gui.display_6(energy, get_t(), valor)
+    gui.display_6(energy, potencia, get_t(), valor)
 
 
 #***********************************************************************

@@ -248,7 +248,7 @@ def my_calc_energy(tiempo, velocidad):  # vector, vector
 
     energias[-1] = energias[-2]
 
-    return energias
+    return energias, potencia
 
 
 #***********************************************************************
