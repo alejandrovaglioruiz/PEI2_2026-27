@@ -368,7 +368,7 @@ def display_3(h_reg, t_reg, t_telemetria, altitud_cruda, poly_coef):
 
         ax.set_xlabel("Tiempo (segundos)")
         ax.set_ylabel("Altitud (metros)")
-        ax.set_title("Altitud frente Tiempo Interpolada")
+        ax.set_title("Altitud frente Tiempo Ajustada")
 
     # Redondear los coeficientes para mostrarlos en la tabla
     coef_redondeados = [
