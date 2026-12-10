@@ -1,0 +1,8 @@
+
+Analisis 3 - Interpolacion o ajuste
+
+  Compentar porque es grado 4
+
+Validacion de nuestras funciones
+
+  De donde sales estas diferencias del grafico
