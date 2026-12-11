@@ -93,15 +93,10 @@ titulo("APARTADO 4 · my_biseccion  vs  scipy.optimize.bisect")
 
 t_nuestro, iteraciones, _ = mathematics.my_biseccion(t_telemetria, T, 0)
 
-try:
-    from scipy.optimize import bisect
-    t_scipy = bisect(T, 0, 145, xtol=1e-12)
-    nombre = "scipy"
-except ImportError:
-    # Si no está scipy: raíz del polinomio con numpy
-    raices = np.roots([-0.00002, -0.001, -0.05, 25])
-    t_scipy = [r.real for r in raices if abs(r.imag) < 1e-9 and 0 <= r.real <= 145][0]
-    nombre = "np.roots"
+
+raices = np.roots([-0.00002, -0.001, -0.05, 25])
+t_scipy = [r.real for r in raices if abs(r.imag) < 1e-9 and 0 <= r.real <= 145][0]
+nombre = "np.roots"
 
 print(f"nuestro : t = {t_nuestro:.10f} s   ({iteraciones[-1]} iteraciones)")
 print(f"{nombre:8s}: t = {t_scipy:.10f} s")
