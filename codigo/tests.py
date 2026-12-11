@@ -1,5 +1,5 @@
 import mathematics
-from numpy import array, allclose
+from numpy import array
 import numpy as np
 
 def run_test():
@@ -98,5 +98,6 @@ def run_test():
             array([1, 1, 1])
         )
 
+# Main
 if __name__ == "__main__":
     run_test()

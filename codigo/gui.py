@@ -586,7 +586,7 @@ def display_6(energia, potencia, tiempo, valor):
     )
 
     ej6s.set_xlabel("Tiempo (segundos)")
-    ej6s.set_ylabel("Potencia (Julios)")
+    ej6s.set_ylabel("Potencia (Vatios)")
 
     ej6s.set_title(
         rf"$Energia\ tot.\ consumida\ = \int_0^{{{valor}}} P(t)\,dt = {energia_total:.2f}\ J$"
