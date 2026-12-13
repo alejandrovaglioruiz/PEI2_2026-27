@@ -5,7 +5,7 @@
 # (mathematics.py) y con la función equivalente de numpy o scipy,
 # y se imprime la diferencia máxima entre los dos.
 #
-# Ejecutar con:  python validacion.py
+# Ejecutar con:  python validation.py
 
 import numpy as np
 import matplotlib.pyplot as plt
