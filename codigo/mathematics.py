@@ -152,7 +152,7 @@ def my_4deg_minim_cuad(t_reg, t_crud, a_crud):  # vector, vector, vector
 #***********************************************************************
 # BÚSQUEDA BINARIA
 #***********************************************************************
-# hemos usado el metodo de biseccion porque, aunque la convergencia so sea tan eficiente, 
+# hemos usado el metodo de biseccion porque, aunque la convergencia no sea tan eficiente, 
 # es un metodo muy preciso que ademas evita errores con las derivadas e indeterminacioens
 
 def my_biseccion(range, f, target):     # vector, function, float
